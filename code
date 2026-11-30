@@ -1,0 +1,52 @@
+import turtle as t, random, sys, os
+from PIL import Image, ImageEnhance
+
+DIR = os.path.dirname(os.path.abspath(__file__))
+PHOTO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(DIR, "photo.png")
+COLS = 90
+PER_FRAME = 500
+
+img = Image.open(PHOTO).convert("RGB")
+img = ImageEnhance.Color(img).enhance(1.15)
+img = ImageEnhance.Contrast(img).enhance(1.1)
+w, h = img.size
+rows = round(COLS * h / w)
+px = img.resize((COLS, rows), Image.LANCZOS).load()
+
+s = t.Screen()
+s.colormode(255)
+s.bgcolor("black")
+s.tracer(0)
+H = min(820, s.getcanvas().winfo_screenheight() - 140)
+cell = H / rows
+W = cell * COLS
+s.setup(W + 20, H + 20)
+
+p = t.Turtle()
+p.hideturtle()
+p.penup()
+p.shape("square")
+p.shapesize(cell / 20 * 1.08)
+
+dots = [(x, y) for y in range(rows) for x in range(COLS)]
+random.shuffle(dots)
+idx = 0
+
+
+def loop():
+    global idx
+    for _ in range(PER_FRAME):
+        if idx >= len(dots):
+            break
+        x, y = dots[idx]
+        idx += 1
+        p.goto(-W / 2 + (x + 0.5) * cell, H / 2 - (y + 0.5) * cell)
+        p.color(px[x, y])
+        p.stamp()
+    s.update()
+    if idx < len(dots):
+        s.ontimer(loop, 10)
+
+
+loop()
+s.mainloop()
